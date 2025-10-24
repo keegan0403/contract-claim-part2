@@ -1,0 +1,58 @@
+﻿@using contract_claim_part2
+@model IEnumerable<Claim>
+@{
+    ViewData["Title"] = "My Claims";
+}
+
+<h2>My Claim History</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Claim Date</th>
+            <th>Hours</th>
+            <th>Rate</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Document</th>
+            <th>Submitted</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var claim in Model)
+        {
+            <tr>
+                <td>@claim.ClaimDate.ToString("yyyy-MM-dd")</td>
+                <td>@claim.HoursWorked</td>
+                <td>R @claim.HourlyRate</td>
+                <td>R @claim.TotalAmount</td>
+                <td>
+                    <span class="badge @GetStatusBadgeClass(claim.Status)">@claim.Status</span>
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(claim.DocumentPath))
+                    {
+                        <a href="/uploads/@claim.DocumentPath" download="@claim.OriginalFileName" class="btn btn-sm btn-outline-primary">Download</a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No document</span>
+                    }
+                </td>
+                <td>@claim.SubmittedDate.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@functions {
+    string GetStatusBadgeClass(ClaimStatus status) => status switch
+    {
+        ClaimStatus.Submitted => "bg-primary",
+        ClaimStatus.UnderReview => "bg-warning",
+        ClaimStatus.Approved => "bg-success",
+        ClaimStatus.Rejected => "bg-danger",
+        ClaimStatus.Paid => "bg-info",
+        _ => "bg-secondary"
+    }
+        };
